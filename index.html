@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Matte RJ 021 – Painel de pedidos</title>
+<meta name="claude:search" content="Painel de pedidos da lanchonete Matte RJ 021. O dono acompanha os pedidos recebidos, atualiza o andamento (recebido, em preparo, saiu para entrega, entregue), vê o faturamento por dia, gráfico e PDF. Visual em tons de vermelho.">
+<style>
+  :root{
+    --bg:#a4161a;
+    --bg-grad:linear-gradient(180deg,#7a0f14 0%,#a4161a 48%,#c81e1e 100%);
+    --card:#991b1b; --nav:#7f1d1d; --tx:#fff5f5; --mut:#fecaca;
+    --red:#d62828; --blu:#38bdf8; --bd:#d64545;
+    --field:#fff; --field-tx:#2b1a10;
+    --prod-bg:#fff; --prod-tx:#2b1a10; --prod-mut:#7a4a3a;
+    --wa:#15803d; --ok-bg:#e8f4fd; --ok-tx:#0c4a6e;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#450a0a;
+      --bg-grad:linear-gradient(180deg,#2b0608 0%,#5c0e12 52%,#7f1d1d 100%);
+      --card:#7f1d1d; --nav:#450a0a; --bd:#991b1b;
+      --ok-bg:#082f49; --ok-tx:#bae6fd;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background-color:var(--bg); background-image:var(--bg-grad);
+    color:var(--tx); min-height:100vh;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  header{background:linear-gradient(135deg,#660708 0%,#a4161a 58%,#ba1826 100%); color:#fff; padding:14px 12px; border-bottom:5px solid var(--blu); display:flex; align-items:center; justify-content:center; gap:14px}
+  header img{width:76px; height:76px; border-radius:50%; object-fit:cover; flex:0 0 auto}
+  header h1{margin:0; font-size:28px; letter-spacing:1px}
+  header p{margin:4px 0 0; opacity:.9; font-size:14px}
+  nav{display:flex; background:var(--nav); border-bottom:1px solid var(--bd)}
+  nav button{
+    flex:1; padding:14px 8px; border:0; border-bottom:3px solid transparent;
+    background:none; color:var(--mut); font-weight:700; font-size:15px;
+    font-family:inherit; cursor:pointer; min-height:48px;
+  }
+  nav button.on{color:#fff; border-bottom-color:var(--blu)}
+  main{max-width:520px; margin:0 auto; padding:14px}
+  section{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.10)),var(--card);
+    border:1px solid var(--bd); border-radius:16px; padding:14px; margin-bottom:14px;
+    box-shadow:0 6px 18px rgba(69,10,10,.35);
+  }
+  section.escolha{
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.14)),#0b2a6b;
+    border-color:#1e3a8a;
+    box-shadow:0 6px 18px rgba(2,20,60,.45);
+  }
+  section.escolha label{color:#bfdbfe}
+  h2{margin:0 0 10px; font-size:18px}
+  label{display:block; font-size:13px; color:var(--mut); margin:8px 0 3px}
+  input,textarea,select{
+    width:100%; padding:11px; border:1px solid #fca5a5; border-radius:10px;
+    font:inherit; background:var(--field); color:var(--field-tx); min-height:44px;
+  }
+  input::placeholder,textarea::placeholder{color:#9a6a5a}
+  textarea{resize:vertical}
+  input.invalido{border-color:var(--red); outline:2px solid var(--red); outline-offset:0}
+  .obrig{color:var(--blu); font-weight:700}
+  button{font:inherit; cursor:pointer}
+  .btn{width:100%; margin-top:12px; padding:13px; border:1px solid rgba(255,255,255,.35); border-radius:12px; background:var(--red); color:#fff; font-weight:700; font-size:16px; min-height:50px}
+  .btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.wa{background:var(--wa)}
+  .btn.wa:disabled{background:#6b7280; color:#fff; opacity:1}
+  .item{display:flex; gap:12px; align-items:center; margin-bottom:12px; color:var(--prod-tx)}
+  .item:last-child{margin-bottom:0}
+  .item img{width:110px; height:100px; object-fit:cover; border-radius:12px; flex:0 0 auto; background:#fff1f2}
+  .item h3{margin:0; font-size:17px; color:var(--prod-tx)}
+  .item .p{color:#b91c1c; font-weight:800; font-size:18px; margin:2px 0 4px}
+  .item .desc{color:var(--prod-mut); font-size:13.5px; line-height:1.45; margin:0 0 8px}
+  .q{display:flex; align-items:center; gap:10px}
+  .q button{
+    width:38px; height:38px; border-radius:50%; border:2px solid var(--red);
+    background:#fff; color:var(--red); font-size:20px; font-weight:700; line-height:1;
+  }
+  .q button:active{background:var(--red); color:#fff}
+  .q span{min-width:20px; text-align:center; font-weight:700; color:var(--prod-tx)}
+  .row{display:flex; justify-content:space-between; gap:12px; padding:4px 0}
+  .tot{font-size:20px; font-weight:800; border-top:1px dashed #fca5a5; margin-top:6px; padding-top:8px}
+  .ok{background:var(--ok-bg); color:var(--ok-tx); padding:10px; border-radius:10px; font-size:14px; margin-top:12px; line-height:1.5}
+  .link{background:none; border:0; color:var(--blu); text-decoration:underline; padding:6px 2px; font-size:13px; min-height:36px}
+  #msg,#cmsg{color:#bae6fd; font-size:13px; margin-top:8px; min-height:16px; line-height:1.45}
+  #res{color:var(--mut)}
+  #res.ativo{color:var(--tx)}
+  .cad-resumo{font-size:13px; color:var(--mut); margin-top:10px; line-height:1.5}
+  .hidden{display:none}
+  #pedido-pronto{margin-top:10px}
+  #pedido-pronto pre{
+    white-space:pre-wrap; word-break:break-word; font:inherit; font-size:14px; line-height:1.55;
+    background:#fff; color:var(--field-tx); border:1px solid #fca5a5; border-radius:10px; padding:10px; margin:0;
+  }
+  .btn.copiar{background:var(--blu); color:#2b1a10}
+  .busca{margin-bottom:12px}
+  .busca label{margin-top:0}
+  #lista-itens{
+    background:var(--prod-bg); color:var(--prod-tx); border-radius:12px;
+    max-height:min(52vh,380px); overflow-y:auto; padding:14px 10px 14px 14px;
+    -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    scrollbar-width:thin; scrollbar-color:var(--red) #ffe4e6;
+  }
+  #lista-itens::-webkit-scrollbar{width:8px}
+  #lista-itens::-webkit-scrollbar-track{background:#ffe4e6; border-radius:8px}
+  #lista-itens::-webkit-scrollbar-thumb{background:var(--red); border-radius:8px}
+  .item.oculto{display:none}
+  #sem-resultado{color:var(--prod-mut); font-size:14px; text-align:center; padding:18px 8px; margin:0}
+  #sem-pedidos{color:var(--mut); font-size:14px; text-align:center; padding:14px 8px; margin:0; line-height:1.5}
+  .pedido{padding:12px 0; border-bottom:1px dashed #fca5a5}
+  .pedido:first-child{padding-top:2px}
+  .pedido:last-child{border-bottom:0; padding-bottom:2px}
+  .pedido-cab{display:flex; justify-content:space-between; align-items:baseline; gap:6px 12px; flex-wrap:wrap; margin-bottom:6px}
+  .pedido-data{font-weight:700}
+  .pedido-numero{color:var(--mut); font-size:13px; overflow-wrap:anywhere}
+  .pedido .row span:last-child{flex:0 0 auto; font-weight:700}
+  @media (max-width:380px){
+    .item img{width:92px; height:88px}
+  }
+  .modo-painel nav,.modo-painel main{display:none}
+  #painel{max-width:720px;margin:0 auto;padding:14px}
+  .pp-top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+  .pp-top h2{margin:0}
+  .pp-top button{width:auto;margin:0;padding:8px 12px;min-height:40px;font-size:14px}
+  .pp-card{background:var(--prod-bg);color:var(--prod-tx);border-radius:14px;padding:12px;margin-bottom:12px;border-left:8px solid #94a3b8}
+  .pp-card.novo{border-left-color:#d62828}.pp-card.preparo{border-left-color:#f59e0b}.pp-card.entrega{border-left-color:#38bdf8}
+  .pp-card.entregue,.pp-card.cancelado{opacity:.6}
+  .pp-cab{display:flex;justify-content:space-between;gap:8px;font-weight:800}
+  .pp-st{font-size:12px;background:#fee2e2;color:#7f1d1d;border-radius:99px;padding:2px 10px;white-space:nowrap}
+  .pp-card p{margin:4px 0;font-size:14px}
+  .pp-card ul{margin:6px 0;padding-left:20px;font-size:15px}
+  .pp-acoes{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .pp-acoes button,.pp-acoes a{flex:1;min-width:110px;text-align:center;padding:10px;border-radius:10px;border:0;font-weight:700;font-size:14px;text-decoration:none;color:#fff;background:var(--red);min-height:42px}
+  .pp-acoes .sec{background:#e5e7eb;color:#2b1a10}.pp-acoes .wa{background:var(--wa)}
+  #pp-fat{background:var(--prod-bg);color:var(--prod-tx);border-radius:14px;padding:12px;margin-bottom:12px}
+  #pp-fat h3{margin:0 0 8px;font-size:16px}
+  .pp-fl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #fca5a5;font-size:14px}
+  .pp-fo{padding:4px 0 8px 12px;font-size:13px;line-height:1.5;color:#7a4a3a}
+  .pp-fo strong{color:var(--prod-tx);display:block;overflow-wrap:anywhere}
+  .pp-fl.tot{border-bottom:0;font-weight:800;font-size:16px;margin-top:4px}
+  .pp-linha{display:flex;gap:8px;margin-top:12px}
+  .pp-linha .btn{flex:1;width:auto;margin:0;padding-left:8px;padding-right:8px}
+  #pp-graf{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--prod-bg);color:var(--prod-tx);padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+  .pp-per{display:flex;gap:8px;margin-bottom:10px}
+  .pp-per button{flex:1;padding:8px;border-radius:10px;border:2px solid var(--red);background:transparent;color:inherit;font-weight:700;min-height:40px}
+  .pp-per button.on{background:var(--red);color:#fff}
+  #pp-graf-sv{overflow-x:auto;margin-top:8px}
+  #pp-lista{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  #pp-aviso{color:var(--mut);text-align:center;padding:16px}
+  .pedido-status{display:inline-block;margin:2px 0 8px;padding:4px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#e5e7eb;color:#2b1a10}
+  .pedido-status.novo{background:#fee2e2;color:#7f1d1d}.pedido-status.preparo{background:#fef3c7;color:#78350f}
+  .pedido-status.entrega{background:#e0f2fe;color:#0c4a6e}.pedido-status.entregue{background:#dcfce7;color:#14532d}
+  .pedido-status.cancelado{background:#e5e7eb;color:#4b5563}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div id="painel">
+  <div class="pp-top"><h2>📋 Painel de pedidos</h2><button type="button" class="btn" id="pp-som">🔔 Ativar som</button></div>
+  <div class="cad-resumo" id="pp-resumo"></div>
+  <button type="button" class="btn" id="pp-fat-btn">💰 Faturamento por dia</button>
+  <div class="pp-linha">
+    <button type="button" class="btn" id="pp-pdf-btn">📄 Gerar PDF</button>
+    <button type="button" class="btn" id="pp-graf-btn">📊 Gerar gráfico</button>
+  </div>
+  <div id="pp-fat" class="hidden"></div>
+  <div id="pp-aviso">Carregando pedidos…</div>
+  <div id="pp-lista"></div>
+  <div id="pp-graf" class="hidden">
+    <div class="pp-top"><h2>📊 Faturamento diário</h2><button type="button" class="btn" id="pp-graf-x">✕ Fechar</button></div>
+    <div class="pp-per"><button type="button" data-p="7" class="on">7 dias</button><button type="button" data-p="15">15 dias</button><button type="button" data-p="30">30 dias</button></div>
+    <div id="pp-graf-resumo"></div>
+    <div id="pp-graf-sv"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var dbP = (typeof claude !== "undefined" && claude.use) ? claude.use("db").catch(function(){ return null; }) : Promise.resolve(null);
+
+  var ST = { novo:"🆕 Novo", preparo:"👨‍🍳 Em preparo", entrega:"🛵 Saiu para entrega", entregue:"✅ Entregue", cancelado:"❌ Cancelado" };
+  var PROX = { novo:["preparo","Iniciar preparo"], preparo:["entrega","Saiu para entrega"], entrega:["entregue","Marcar entregue"] };
+  var aviso = document.getElementById("pp-aviso"), lista = document.getElementById("pp-lista"),
+      resumo = document.getElementById("pp-resumo"), somBtn = document.getElementById("pp-som");
+  var iniciado = false, db = null, primeira = true, somOn = false, ctx = null;
+
+  function moeda(v){ return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); }
+  function el(tag, cls, txt){ var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function bip(){
+    if (!somOn || !ctx) return;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.frequency.value = 880; g.gain.value = .2;
+      o.start(); o.stop(ctx.currentTime + .35);
+    } catch(e) {}
+  }
+  somBtn.addEventListener("click", function(){
+    somOn = !somOn;
+    if (somOn){ try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} bip(); }
+    somBtn.textContent = somOn ? "🔔 Som ligado" : "🔔 Ativar som";
+  });
+
+  function mudar(id, status){
+    db.doc("pedidos/" + id).update({ status: status }).catch(function(){ aviso.textContent = "Não foi possível atualizar o pedido."; aviso.classList.remove("hidden"); });
+  }
+
+  function card(o){
+    var c = el("div", "pp-card " + o.status);
+    var cab = el("div", "pp-cab");
+    cab.appendChild(el("span", "", "Pedido " + o.numero.slice(-6) + " · " + new Date(o.criadoEm).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));
+    cab.appendChild(el("span", "pp-st", ST[o.status] || o.status));
+    c.appendChild(cab);
+    var ul = el("ul");
+    (o.itens || []).forEach(function(i){ ul.appendChild(el("li", "", i.qtd + "× " + i.nome)); });
+    c.appendChild(ul);
+    c.appendChild(el("p", "", "💰 " + moeda(o.total) + " — " + o.pagamento));
+    if (o.obs) c.appendChild(el("p", "", "📝 " + o.obs));
+    c.appendChild(el("p", "", "👤 " + o.nome + " · " + o.celular));
+    c.appendChild(el("p", "", "📍 " + o.endereco));
+    var ac = el("div", "pp-acoes");
+    if (PROX[o.status]){
+      var b = el("button", "", PROX[o.status][1]); b.type = "button";
+      b.addEventListener("click", function(){ mudar(o.numero, PROX[o.status][0]); });
+      ac.appendChild(b);
+      var x = el("button", "sec", "Cancelar"); x.type = "button";
+      x.addEventListener("click", function(){ mudar(o.numero, "cancelado"); });
+      ac.appendChild(x);
+    }
+    var dig = String(o.celular || "").replace(/\D/g, "");
+    if (dig.length >= 10){
+      var a = el("a", "wa", "WhatsApp do cliente");
+      a.href = "https://wa.me/" + (dig.length <= 11 ? "55" + dig : dig); a.target = "_blank"; a.rel = "noopener";
+      ac.appendChild(a);
+    }
+    c.appendChild(ac);
+    return c;
+  }
+
+  var todos = [], fatOn = false;
+  function desenharFat(){
+    var box = document.getElementById("pp-fat");
+    box.textContent = "";
+    if (!fatOn) return;
+    var dias = {}, geral = 0, qtdGeral = 0;
+    todos.forEach(function(o){
+      if (o.status !== "entregue") return;
+      var d = new Date(o.criadoEm);
+      var k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      var x = dias[k] || (dias[k] = { n: 0, v: 0, l: [] });
+      x.l.push(o);
+      x.n++; x.v += Number(o.total) || 0; geral += Number(o.total) || 0; qtdGeral++;
+    });
+    box.appendChild(el("h3", "", "Faturamento por dia (só pedidos entregues)"));
+    var chaves = Object.keys(dias).sort().reverse();
+    if (!chaves.length) box.appendChild(el("p", "", "Nenhum pedido entregue ainda."));
+    chaves.forEach(function(k){
+      var p = k.split("-"), l = el("div", "pp-fl");
+      l.appendChild(el("span", "", p[2] + "/" + p[1] + "/" + p[0] + " · " + dias[k].n + (dias[k].n === 1 ? " pedido" : " pedidos")));
+      l.appendChild(el("strong", "", moeda(dias[k].v)));
+      box.appendChild(l);
+      dias[k].l.sort(function(a, b){ return a.criadoEm - b.criadoEm; }).forEach(function(o){
+        var q = el("div", "pp-fo");
+        q.appendChild(el("strong", "", "Pedido nº " + o.numero + " · " + moeda(o.total)));
+        (o.itens || []).forEach(function(i){ q.appendChild(el("div", "", i.qtd + "× " + i.nome)); });
+        box.appendChild(q);
+      });
+    });
+    if (chaves.length){
+      var t = el("div", "pp-fl tot");
+      t.appendChild(el("span", "", "Total geral · " + qtdGeral + (qtdGeral === 1 ? " pedido" : " pedidos")));
+      t.appendChild(el("span", "", moeda(geral)));
+      box.appendChild(t);
+    }
+  }
+  document.getElementById("pp-fat-btn").addEventListener("click", function(){
+    fatOn = !fatOn;
+    document.getElementById("pp-fat").classList.toggle("hidden", !fatOn);
+    this.textContent = fatOn ? "💰 Ocultar faturamento" : "💰 Faturamento por dia";
+    desenharFat();
+  });
+
+  var grafOn = false, per = 7;
+  function chaveDia(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function desenharGraf(){
+    var sv = document.getElementById("pp-graf-sv"), rs = document.getElementById("pp-graf-resumo");
+    sv.textContent = ""; rs.textContent = "";
+    if (!grafOn) return;
+    var tot = {};
+    todos.forEach(function(o){
+      if (o.status !== "entregue") return;
+      var k = chaveDia(new Date(o.criadoEm));
+      tot[k] = (tot[k] || 0) + (Number(o.total) || 0);
+    });
+    var dias = [], hoje = new Date(); hoje.setHours(0,0,0,0);
+    for (var i = per - 1; i >= 0; i--){
+      var d = new Date(hoje); d.setDate(d.getDate() - i);
+      dias.push({ d: d, v: tot[chaveDia(d)] || 0 });
+    }
+    var soma = 0, max = 0, melhor = null;
+    dias.forEach(function(x){ soma += x.v; if (x.v > max){ max = x.v; melhor = x; } });
+    if (!soma){ rs.appendChild(el("p", "", "Nenhum pedido entregue nos últimos " + per + " dias.")); return; }
+    function dm(d){ return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0"); }
+    rs.appendChild(el("p", "", "Total no período: " + moeda(soma) + " · Média por dia: " + moeda(soma / per)));
+    rs.appendChild(el("p", "", "Melhor dia: " + dm(melhor.d) + " (" + moeda(melhor.v) + ")"));
+    var NS = "http://www.w3.org/2000/svg", W = Math.max(340, per * 34), H = 240, pT = 24, pB = 34, pL = 8;
+    var bw = (W - pL * 2) / per, svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("width", W); svg.setAttribute("height", H);
+    svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Gráfico de barras do faturamento diário");
+    function mk(tag, at, txt){
+      var n = document.createElementNS(NS, tag);
+      Object.keys(at).forEach(function(k){ n.setAttribute(k, at[k]); });
+      if (txt != null) n.textContent = txt;
+      svg.appendChild(n); return n;
+    }
+    mk("line", { x1: pL, x2: W - pL, y1: H - pB, y2: H - pB, stroke: "currentColor", "stroke-opacity": ".4" });
+    var step = per <= 7 ? 1 : per <= 15 ? 2 : 4;
+    dias.forEach(function(x, i){
+      var h = (H - pT - pB) * x.v / max, cx = pL + bw * i + bw / 2;
+      if (x.v > 0) mk("rect", { x: cx - bw * 0.3, y: H - pB - h, width: bw * 0.6, height: h, rx: 3, fill: "#d62828" });
+      if (x.v > 0 && per <= 15) mk("text", { x: cx, y: H - pB - h - 5, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, "R$ " + Math.round(x.v).toLocaleString("pt-BR"));
+      if (i % step === 0 || i === per - 1) mk("text", { x: cx, y: H - pB + 16, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, dm(x.d));
+    });
+    sv.appendChild(svg);
+  }
+  document.getElementById("pp-graf-btn").addEventListener("click", function(){
+    grafOn = true; document.getElementById("pp-graf").classList.remove("hidden"); desenharGraf();
+  });
+  document.getElementById("pp-graf-x").addEventListener("click", function(){
+    grafOn = false; document.getElementById("pp-graf").classList.add("hidden"); desenharGraf();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".pp-per button"), function(b){
+    b.addEventListener("click", function(){
+      per = Number(b.getAttribute("data-p"));
+      Array.prototype.forEach.call(document.querySelectorAll(".pp-per button"), function(x){ x.classList.toggle("on", x === b); });
+      desenharGraf();
+    });
+  });
+
+  var dlP = (typeof claude !== "undefined" && claude.use) ? claude.use("downloads").catch(function(){ return null; }) : Promise.resolve(null);
+  function gerarPdf(){
+    var btn = document.getElementById("pp-pdf-btn"), rot = "📄 Gerar PDF";
+    function falha(t){ btn.textContent = t; setTimeout(function(){ btn.textContent = rot; }, 4000); }
+    if (!(window.jspdf && window.jspdf.jsPDF)){ falha("Gerador de PDF indisponível"); return; }
+    var dias = {}, geral = 0, qtdG = 0;
+    todos.forEach(function(o){
+      if (o.status !== "entregue") return;
+      var d = new Date(o.criadoEm);
+      var k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      (dias[k] = dias[k] || []).push(o);
+      geral += Number(o.total) || 0; qtdG++;
+    });
+    var chaves = Object.keys(dias).sort().reverse();
+    if (!chaves.length){ falha("Nenhum pedido entregue ainda"); return; }
+    var doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4" }), y = 18, M = 15;
+    function m(v){ return moeda(v).replace(/[\u00a0\u202f]/g, " "); }
+    function plural(n){ return n + (n === 1 ? " pedido" : " pedidos"); }
+    function linha(txt, tam, neg, rec){
+      doc.setFontSize(tam); doc.setFont("helvetica", neg ? "bold" : "normal");
+      doc.splitTextToSize(txt, 180 - (rec || 0)).forEach(function(t){
+        if (y > 282){ doc.addPage(); y = 18; }
+        doc.text(t, M + (rec || 0), y); y += tam * 0.42;
+      });
+    }
+    linha("Matte RJ 021 - Faturamento por dia", 16, true);
+    y += 1;
+    linha("Somente pedidos entregues. Gerado em " + new Date().toLocaleString("pt-BR"), 10, false);
+    y += 5;
+    chaves.forEach(function(k){
+      var p = k.split("-");
+      var lista = dias[k].sort(function(a, b){ return a.criadoEm - b.criadoEm; });
+      var soma = lista.reduce(function(s, o){ return s + (Number(o.total) || 0); }, 0);
+      y += 3;
+      linha(p[2] + "/" + p[1] + "/" + p[0] + " - " + plural(lista.length) + " - " + m(soma), 12, true);
+      lista.forEach(function(o){
+        linha("Pedido nº " + o.numero + " - " + m(o.total), 10, true, 4);
+        (o.itens || []).forEach(function(i){ linha(i.qtd + "x " + i.nome, 10, false, 8); });
+        y += 1.5;
+      });
+    });
+    y += 4;
+    linha("Total geral: " + plural(qtdG) + " - " + m(geral), 13, true);
+    var buf = doc.output("arraybuffer");
+    dlP.then(function(dl){
+      if (!dl){ falha("Download indisponível aqui"); return; }
+      var h = new Date();
+      var dataNome = h.getFullYear() + "-" + String(h.getMonth() + 1).padStart(2, "0") + "-" + String(h.getDate()).padStart(2, "0");
+      return dl.save({ filename: "faturamento-matte-rj-021-" + dataNome + ".pdf", data: buf });
+    }).catch(function(e){ if (!e || e.code !== "declined") falha("Não foi possível salvar o PDF"); });
+  }
+  document.getElementById("pp-pdf-btn").addEventListener("click", gerarPdf);
+
+  function ajustarLista(){
+    var cs = lista.children, h = 0, n = Math.min(3, cs.length);
+    for (var i = 0; i < n; i++) h += cs[i].offsetHeight + 12;
+    if (cs.length > 3 && h > 0) lista.style.maxHeight = h + "px";
+    else if (cs.length <= 3) lista.style.maxHeight = "none";
+  }
+  window.addEventListener("resize", ajustarLista);
+
+  function desenhar(snap){
+    var hoje = new Date().toDateString(), n = 0, soma = 0, novos = 0;
+    var docs = snap.docs.map(function(d){ return d.data(); });
+    var ativos = docs.filter(function(o){ return PROX[o.status]; }).sort(function(a,b){ return a.criadoEm - b.criadoEm; });
+    var fim = docs.filter(function(o){ return !PROX[o.status]; });
+    var rolagem = lista.scrollTop;
+    lista.textContent = "";
+    ativos.concat(fim).slice(0, 100).forEach(function(o){ lista.appendChild(card(o)); });
+    ajustarLista();
+    lista.scrollTop = rolagem;
+    todos = docs; desenharFat(); desenharGraf();
+    docs.forEach(function(o){
+      if (o.status === "novo") novos++;
+      if (o.status !== "cancelado" && new Date(o.criadoEm).toDateString() === hoje){ n++; soma += o.total; }
+    });
+    resumo.textContent = "Novos: " + novos + " · Pedidos hoje: " + n + " · Total hoje: " + moeda(soma);
+    aviso.classList.toggle("hidden", docs.length > 0);
+    if (!docs.length) aviso.textContent = "Nenhum pedido ainda. Eles aparecem aqui automaticamente.";
+    if (!primeira && snap.docChanges().some(function(c){ return c.type === "added"; })) bip();
+    primeira = false;
+  }
+
+  function iniciar(){
+    if (iniciado) return; iniciado = true;
+    var uP = (typeof claude !== "undefined" && claude.use) ? claude.use("user").catch(function(){ return null; }) : Promise.resolve(null);
+    uP.then(function(u){ return u ? u.canEdit() : false; }).catch(function(){ return false; }).then(function(ok){
+      if (!ok){ aviso.textContent = "Acesso restrito ao dono da lanchonete."; return; }
+      carregar();
+    });
+  }
+  function carregar(){
+    var t = setTimeout(function(){ aviso.textContent = "Painel indisponível. Abra este link logado na sua conta do Claude."; }, 10000);
+    dbP.then(function(d){
+      db = d;
+      if (!db){ aviso.textContent = "Painel indisponível. Abra este link logado na sua conta do Claude."; return; }
+      db.collection("pedidos").orderBy("criadoEm", "desc").limit(1000).onSnapshot(function(s){ clearTimeout(t); desenhar(s); },
+        function(){ clearTimeout(t); aviso.classList.remove("hidden"); aviso.textContent = "Sem permissão para ver os pedidos. Só o dono da página acessa o painel."; });
+    });
+  }
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
